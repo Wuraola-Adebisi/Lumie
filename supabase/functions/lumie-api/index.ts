@@ -126,7 +126,14 @@ Deno.serve(async (req: Request) => {
   if (authError || !authData.user) return fail(401, "UNAUTHORIZED", "Your session has expired. Sign in again.", origin);
   const user = authData.user;
   const url = new URL(req.url);
-  const path = url.pathname.replace(/^\/functions\/v1\/lumie-api/, "") || "/";
+  // Supabase's edge gateway can expose the function prefix differently across
+  // invocation paths. Resolve the versioned API route from the final /v1/ segment
+  // so both the full gateway path and an already-stripped path are supported.
+  const pathname = url.pathname.replace(/\/+$/, "") || "/";
+  const versionedPathIndex = pathname.lastIndexOf("/v1/");
+  const path = versionedPathIndex >= 0
+    ? pathname.slice(versionedPathIndex)
+    : pathname.replace(/^.*\/functions\/v1\/lumie-api/, "") || "/";
   const method = req.method.toUpperCase();
   const creationMatch = path.match(/^\/v1\/creations\/([0-9a-f-]{36})$/i);
   const revisionsMatch = path.match(/^\/v1\/creations\/([0-9a-f-]{36})\/revisions$/i);
