@@ -4,6 +4,12 @@ Lumie writes notification events to the private `email_notification_outbox` tabl
 
 The `lumie-email-worker` Supabase Edge Function claims work using `FOR UPDATE SKIP LOCKED`, sends a generic JSON request to the configured delivery endpoint, and records success or exponential retry state. It accepts requests only when the Authorization bearer token exactly matches the Supabase service-role key.
 
+## Production status
+
+The outbox and worker are deployed, but production email delivery is not active. No delivery provider or scheduled worker invocation has been configured. Until both are configured, invitation and correspondence email events remain queued and are not sent. In-app correspondence continues to work independently.
+
+## Enabling delivery later
+
 Configure these Edge Function secrets before enabling a scheduler:
 
 - `EMAIL_DELIVERY_URL`: HTTPS endpoint accepting a JSON POST with `from`, `to`, `subject`, `text`, and `html`.
